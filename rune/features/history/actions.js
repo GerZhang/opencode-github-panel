@@ -101,15 +101,15 @@ function copy(app, text) {
 function attachCommit(app, commit, details) {
     const short = commit.hash.slice(0, 7);
     const text = [
-        `commit ${commit.hash}`,
-        `Author: ${commit.author} <${commit.email}>`,
-        `Date: ${new Date(commit.date * 1000).toISOString()}`,
+        `提交 ${commit.hash}`,
+        `作者：${commit.author} <${commit.email}>`,
+        `日期：${new Date(commit.date * 1000).toISOString()}`,
         "",
         details === undefined ? commit.subject : details.body,
         "",
         ...(details === undefined ? [] : details.files.map((file) => `${file.status} ${file.path}`)),
     ].join("\n");
-    attach(app, { text, label: short, source: `commit ${commit.hash}` }, app.t("history.promptCommit", { sha: short }));
+    attach(app, { text, label: short, source: `提交 ${commit.hash}` }, app.t("history.promptCommit", { sha: short }));
 }
 
 /**
@@ -125,7 +125,7 @@ function attachDiff(app, repo, sha, file) {
     }
     attach(
         app,
-        { text: file.patch, label: file.path, source: `in commit ${repo}@${sha.slice(0, 7)}` },
+        { text: file.patch, label: file.path, source: `提交 ${repo}@${sha.slice(0, 7)}` },
         app.t("history.promptDiff")
     );
 }

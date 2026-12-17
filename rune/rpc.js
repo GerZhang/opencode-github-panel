@@ -92,7 +92,7 @@ function createRpc(ctx) {
         const message =
             body !== null && typeof body.message === "string" && body.message !== ""
                 ? body.message
-                : res.error || res.text || `RPC failed (HTTP ${res.status})`;
+                : res.error || res.text || `RPC 请求失败（HTTP ${res.status}）`;
         /** @type {GhPanel.RpcError} */
         const error = new Error(message);
         error.type = body !== null && typeof body.type === "string" ? body.type : "rpc.failed";
@@ -120,7 +120,7 @@ function createRpc(ctx) {
                 throw error;
             }
             if (attempt >= BACKOFF.length) {
-                error.message = `${error.message}: the github-panel server part is not loaded at ${directory === undefined ? "this server" : directory}`;
+                error.message = `${error.message}: github-panel 服务端部分尚未在${directory === undefined ? "当前服务器" : ` ${directory} `}加载`;
                 throw error;
             }
             await task.wait(BACKOFF[attempt]);

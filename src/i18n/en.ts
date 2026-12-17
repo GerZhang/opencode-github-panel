@@ -7,7 +7,7 @@ import { triage } from "./triage"
 
 export const en = {
   title: "Git",
-  "menu.open": "Git & GitHub",
+  "menu.open": "Git 工作台",
   "menu.description": "Changes, history, PRs",
 
   "command.group": "Git",

@@ -364,37 +364,37 @@ function diffHeight(patch) {
 function context(item, extra) {
     const more = extra === undefined ? {} : extra;
     const pr = item.pr;
-    const kind = item.kind === "pr" ? "pull request" : "issue";
+    const kind = item.kind === "pr" ? "拉取请求" : "议题";
     const head = [
-        `# ${item.kind === "pr" ? "Pull request" : "Issue"} ${item.repo}#${item.number}: ${item.title}`,
+        `# ${item.kind === "pr" ? "拉取请求" : "议题"} ${item.repo}#${item.number}：${item.title}`,
         "",
-        `- State: ${item.draft && item.state === "OPEN" ? "draft" : item.state.toLowerCase()}`,
-        `- Author: @${item.author}`,
-        `- URL: ${item.url}`,
+        `- 状态：${item.draft && item.state === "OPEN" ? "草稿" : item.state.toLowerCase()}`,
+        `- 作者：@${item.author}`,
+        `- URL：${item.url}`,
     ];
     if (item.labels.length > 0) {
-        head.push(`- Labels: ${item.labels.map((label) => label.name).join(", ")}`);
+        head.push(`- 标签：${item.labels.map((label) => label.name).join(", ")}`);
     }
     if (item.assignees.length > 0) {
-        head.push(`- Assignees: ${item.assignees.map((login) => `@${login}`).join(", ")}`);
+        head.push(`- 负责人：${item.assignees.map((login) => `@${login}`).join(", ")}`);
     }
     if (item.milestone !== null) {
-        head.push(`- Milestone: ${item.milestone}`);
+        head.push(`- 里程碑：${item.milestone}`);
     }
     if (pr !== null) {
-        head.push(`- Branch: ${pr.head} → ${pr.base}${pr.cross ? " (from a fork)" : ""}`);
-        head.push(`- Size: +${pr.additions} −${pr.deletions} in ${pr.files} files`);
+        head.push(`- 分支：${pr.head} → ${pr.base}${pr.cross ? "（来自 fork）" : ""}`);
+        head.push(`- 大小：+${pr.additions} −${pr.deletions}，共 ${pr.files} 个文件`);
         if (pr.review !== null) {
-            head.push(`- Review decision: ${pr.review.toLowerCase().replace(/_/g, " ")}`);
+            head.push(`- 审查结论：${pr.review.toLowerCase().replace(/_/g, " ")}`);
         }
         if (pr.checks.length > 0) {
-            head.push(`- Checks: ${checksLine(pr.checks)}`);
+            head.push(`- 检查：${checksLine(pr.checks)}`);
         }
     }
-    const description = ["", "## Description", "", clip(item.body.trim(), 8000) || "_No description._"];
+    const description = ["", "## 描述", "", clip(item.body.trim(), 8000) || "_未提供描述。_"];
     const threads = (more.reviews === undefined ? [] : more.reviews.threads).filter((thread) => !thread.resolved);
     const reviewLines =
-        threads.length === 0 ? [] : ["", `## Unresolved review threads (${threads.length})`, ...threads.flatMap((thread) => ["", ...threadLines(thread)])];
+        threads.length === 0 ? [] : ["", `## 未解决的审查讨论（${threads.length}）`, ...threads.flatMap((thread) => ["", ...threadLines(thread)])];
     const reviews = (more.reviews === undefined ? [] : more.reviews.reviews).filter(
         (entry) => entry.state === "APPROVED" || entry.state === "CHANGES_REQUESTED" || entry.body.trim() !== ""
     );
@@ -403,9 +403,9 @@ function context(item, extra) {
             ? []
             : [
                   "",
-                  "## Reviews",
+                  "## 审查",
                   ...reviews.map(
-                      (entry) => `- @${entry.author}: ${entry.state.toLowerCase().replace(/_/g, " ")}${entry.body.trim() === "" ? "" : ` — ${oneLine(entry.body)}`}`
+                      (entry) => `- @${entry.author}：${entry.state.toLowerCase().replace(/_/g, " ")}${entry.body.trim() === "" ? "" : ` — ${oneLine(entry.body)}`}`
                   ),
               ];
     const list = more.files === undefined ? [] : more.files;
@@ -414,11 +414,11 @@ function context(item, extra) {
             ? []
             : [
                   "",
-                  "## Changed files",
-                  ...list.slice(0, 300).map((file) => `- ${file.status} ${file.path} (+${file.additions} −${file.deletions})`),
-                  ...(list.length > 300 ? [`- _${list.length - 300} more files omitted._`] : []),
+                  "## 更改的文件",
+                  ...list.slice(0, 300).map((file) => `- ${file.status} ${file.path}（+${file.additions} −${file.deletions}）`),
+                  ...(list.length > 300 ? [`- _另有 ${list.length - 300} 个文件已省略。_`] : []),
               ];
-    const comments = item.comments.map((comment) => ["", `### @${comment.author} (${comment.created.slice(0, 10)})`, "", clip(comment.body.trim(), 8000)].join("\n"));
+    const comments = item.comments.map((comment) => ["", `### @${comment.author}（${comment.created.slice(0, 10)}）`, "", clip(comment.body.trim(), 8000)].join("\n"));
     const fixed = [...head, ...description, ...verdicts, ...reviewLines, ...files].join("\n");
     const kept = [];
     let size = fixed.length;
@@ -433,10 +433,10 @@ function context(item, extra) {
     const conversation =
         comments.length === 0
             ? []
-            : ["", `## Comments (${comments.length})`, ...(dropped > 0 ? ["", `_${dropped} older comments omitted._`] : []), ...kept];
+            : ["", `## 评论（${comments.length}）`, ...(dropped > 0 ? ["", `_已省略 ${dropped} 条更早的评论。_`] : []), ...kept];
     return {
         label: `#${item.number}`,
-        subject: `the GitHub ${kind} ${item.repo}#${item.number} (${item.url})`,
+        subject: `GitHub ${kind} ${item.repo}#${item.number}（${item.url}）`,
         text: clip([fixed, ...conversation].join("\n"), 24_000),
     };
 }
@@ -450,7 +450,7 @@ function threadContext(item, thread) {
     const short = thread.path.split("/").pop();
     return {
         label: `${short === undefined ? thread.path : short}${thread.line === null ? "" : `:${thread.line}`}`,
-        subject: `a review thread on ${item.repo}#${item.number} (${item.url}), file ${thread.path}${thread.line === null ? "" : ` line ${thread.line}`}`,
+        subject: `${item.repo}#${item.number} 的审查讨论（${item.url}），文件 ${thread.path}${thread.line === null ? "" : ` 第 ${thread.line} 行`}`,
         text: clip(threadLines(thread).join("\n"), 24_000),
     };
 }
@@ -460,12 +460,12 @@ function threadLines(thread) {
     const first = thread.comments[0];
     const hunk = first === undefined ? "" : first.hunk.split("\n").slice(-6).join("\n");
     return [
-        `### ${thread.path}${thread.line === null ? "" : `:${thread.line}`}${thread.outdated ? " (outdated)" : ""}`,
+        `### ${thread.path}${thread.line === null ? "" : `:${thread.line}`}${thread.outdated ? "（已过时）" : ""}`,
         "",
         "```diff",
         hunk,
         "```",
-        ...thread.comments.flatMap((comment) => ["", `@${comment.author}: ${comment.body.trim()}`]),
+        ...thread.comments.flatMap((comment) => ["", `@${comment.author}：${comment.body.trim()}`]),
     ];
 }
 
@@ -474,12 +474,12 @@ function checksLine(checks) {
     const count = (state) => checks.filter((check) => check.state === state).length;
     const failed = checks.filter((check) => check.state === "failure").map((check) => check.name);
     return [
-        failed.length > 0 ? `failing: ${failed.join(", ")}` : "",
-        count("pending") > 0 ? `${count("pending")} running` : "",
-        `${count("success")} passed`,
+        failed.length > 0 ? `失败：${failed.join("、")}` : "",
+        count("pending") > 0 ? `${count("pending")} 项运行中` : "",
+        `${count("success")} 项通过`,
     ]
         .filter((part) => part !== "")
-        .join("; ");
+        .join("；");
 }
 
 /** @param {string} text */
@@ -491,7 +491,7 @@ function oneLine(text) {
 /** @param {string} text @param {number} [limit] */
 function clip(text, limit) {
     const size = limit === undefined ? 24_000 : limit;
-    return text.length > size ? `${text.slice(0, size)}\n… (${text.length - size} more characters omitted)` : text;
+    return text.length > size ? `${text.slice(0, size)}\n…（已省略其余 ${text.length - size} 个字符）` : text;
 }
 
 /**

@@ -21,12 +21,12 @@ async function attachDiff(app, file, staged) {
     if (!done || patch === undefined || patch.trim() === "") {
         return;
     }
-    const where = staged ? "staged in the working tree" : "uncommitted in the working tree";
-    const text = `diff of ${file.path}\n\n${patch}`;
+    const where = staged ? "在工作区中已暂存" : "在工作区中未提交";
+    const text = `${file.path} 的差异\n\n${patch}`;
     const clipped =
-        text.length > LIMIT ? `${text.slice(0, LIMIT)}\n… (${text.length - LIMIT} more characters omitted)` : text;
+        text.length > LIMIT ? `${text.slice(0, LIMIT)}\n…（已省略其余 ${text.length - LIMIT} 个字符）` : text;
     const label = file.path.split("/").pop() || file.path;
-    require("../work.js").attach(app, { label, subject: `the diff of ${file.path} ${where}`, text: clipped }, app.t("changes.promptDiff"));
+    require("../work.js").attach(app, { label, subject: `${file.path} 的差异（${where}）`, text: clipped }, app.t("changes.promptDiff"));
 }
 
 module.exports = { attachDiff };

@@ -157,40 +157,40 @@ function parseItemUrl(href) {
 
 /** What the agent reads about an item, as the Electron panel quotes it. */
 function itemContext(item) {
-    const kind = item.kind === "pr" ? "pull request" : "issue";
+    const kind = item.kind === "pr" ? "拉取请求" : "议题";
     const pr = item.pr;
     const lines = [
-        `# ${item.kind === "pr" ? "Pull request" : "Issue"} ${item.repo}#${item.number}: ${item.title}`,
+        `# ${item.kind === "pr" ? "拉取请求" : "议题"} ${item.repo}#${item.number}：${item.title}`,
         "",
-        `- State: ${item.draft && item.state === "OPEN" ? "draft" : item.state.toLowerCase()}`,
-        `- Author: @${item.author}`,
-        `- URL: ${item.url}`,
+        `- 状态：${item.draft && item.state === "OPEN" ? "草稿" : item.state.toLowerCase()}`,
+        `- 作者：@${item.author}`,
+        `- URL：${item.url}`,
     ];
     if (item.labels.length > 0) {
-        lines.push(`- Labels: ${item.labels.map((label) => label.name).join(", ")}`);
+        lines.push(`- 标签：${item.labels.map((label) => label.name).join(", ")}`);
     }
     if (item.assignees.length > 0) {
-        lines.push(`- Assignees: ${item.assignees.map((login) => `@${login}`).join(", ")}`);
+        lines.push(`- 负责人：${item.assignees.map((login) => `@${login}`).join(", ")}`);
     }
     if (item.milestone !== null) {
-        lines.push(`- Milestone: ${item.milestone}`);
+        lines.push(`- 里程碑：${item.milestone}`);
     }
     if (pr !== null) {
-        lines.push(`- Branch: ${pr.head} → ${pr.base}${pr.cross ? " (from a fork)" : ""}`);
-        lines.push(`- Size: +${pr.additions} −${pr.deletions} in ${pr.files} files`);
+        lines.push(`- 分支：${pr.head} → ${pr.base}${pr.cross ? "（来自 fork）" : ""}`);
+        lines.push(`- 大小：+${pr.additions} −${pr.deletions}，共 ${pr.files} 个文件`);
         if (pr.review !== null) {
-            lines.push(`- Review decision: ${pr.review.toLowerCase().replace(/_/g, " ")}`);
+            lines.push(`- 审查结论：${pr.review.toLowerCase().replace(/_/g, " ")}`);
         }
         if (pr.checks.length > 0) {
-            lines.push(`- Checks: ${checksSummary(pr.checks)}`);
+            lines.push(`- 检查：${checksSummary(pr.checks)}`);
         }
     }
-    lines.push("", "## Description", "", clip(item.body.trim(), 6000) || "_No description._");
+    lines.push("", "## 描述", "", clip(item.body.trim(), 6000) || "_未提供描述。_");
     // The newest comments matter most; older ones go first when the text is too long.
     const comments = [];
     let size = lines.join("\n").length;
     for (const comment of [...item.comments].reverse()) {
-        const piece = ["", `### @${comment.author} (${comment.created.slice(0, 10)})`, "", clip(comment.body.trim(), 4000)].join("\n");
+        const piece = ["", `### @${comment.author}（${comment.created.slice(0, 10)}）`, "", clip(comment.body.trim(), 4000)].join("\n");
         if (size + piece.length > 12_000) {
             break;
         }
@@ -198,20 +198,20 @@ function itemContext(item) {
         size += piece.length;
     }
     if (comments.length > 0) {
-        lines.push("", `## Comments (${item.comments.length})`, ...comments);
+        lines.push("", `## 评论（${item.comments.length}）`, ...comments);
     }
-    return { label: `#${item.number}`, subject: `the GitHub ${kind} ${item.repo}#${item.number} (${item.url})`, text: clip(lines.join("\n"), 16_000) };
+    return { label: `#${item.number}`, subject: `GitHub ${kind} ${item.repo}#${item.number}（${item.url}）`, text: clip(lines.join("\n"), 16_000) };
 }
 
 /** One line about a check list, for the agent's context. */
 function checksSummary(checks) {
     const count = (state) => checks.filter((check) => check.state === state).length;
     const parts = [];
-    if (count("success") > 0) parts.push(`${count("success")} passed`);
-    if (count("failure") > 0) parts.push(`${count("failure")} failed`);
-    if (count("pending") > 0) parts.push(`${count("pending")} running`);
-    if (count("skipped") > 0) parts.push(`${count("skipped")} skipped`);
-    return parts.join(", ");
+    if (count("success") > 0) parts.push(`${count("success")} 项通过`);
+    if (count("failure") > 0) parts.push(`${count("failure")} 项失败`);
+    if (count("pending") > 0) parts.push(`${count("pending")} 项运行中`);
+    if (count("skipped") > 0) parts.push(`${count("skipped")} 项已跳过`);
+    return parts.join("、");
 }
 
 function clip(text, limit) {

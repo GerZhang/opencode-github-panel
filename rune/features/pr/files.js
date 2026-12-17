@@ -222,8 +222,8 @@ function fileCard(app, item, file, files, reviews, draft, viewed, folds, threads
                         app,
                         {
                             label: Data.fileName(file.path),
-                            subject: `the diff of ${file.path} in pull request ${item.repo}#${item.number}`,
-                            text: `diff of ${file.path}\n\n${file.patch === null ? "" : file.patch}`,
+                            subject: `拉取请求 ${item.repo}#${item.number} 中 ${file.path} 的差异`,
+                            text: `${file.path} 的差异\n\n${file.patch === null ? "" : file.patch}`,
                         },
                         app.t("pr.promptDiff")
                     );

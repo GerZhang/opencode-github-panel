@@ -1,11 +1,11 @@
 # Rune (OpenCode desktop) half of the panel. The server part in ../src is shared with the Electron GUI.
 id = "github-panel"
-name = "Git & GitHub"
+name = "Git 工作台"
 version = "0.1.0"
 contract = "1.20"
 # Even read-only repository queries use POST /api/rpc/github-panel/…
 capabilities = ["server-write"]
-description = "A session's Git and GitHub: changes, history, pull requests and issues in a side panel"
+description = "在侧栏中管理会话的 Git 与 GitHub：更改、历史、拉取请求和议题"
 entry = "init.js"
 
 # One object store, as the Electron definition keeps every preference in one "prefs" record.

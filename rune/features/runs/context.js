@@ -18,21 +18,21 @@ function jobContext(repo, details, job, log) {
     const lines = log.split("\n");
     const first = lines.findIndex((line) => line.startsWith("##[error]"));
     const start = first === -1 ? Math.max(0, lines.length - 150) : Math.max(0, first - 100);
-    const steps = job.steps.map((step) => `- ${step.conclusion || step.status}: ${step.name}`);
+    const steps = job.steps.map((step) => `- ${step.conclusion || step.status}：${step.name}`);
     return {
         label: job.name,
-        subject: `the GitHub Actions job "${job.name}" of workflow "${details.run.workflow}" in ${repo} (${details.run.url})`,
+        subject: `GitHub Actions 作业“${job.name}”（工作流“${details.run.workflow}”，仓库 ${repo}，${details.run.url}）`,
         text: clip(
             [
-                `# ${details.run.workflow} / ${job.name}: ${job.conclusion || job.status}`,
+                `# ${details.run.workflow} / ${job.name}：${job.conclusion || job.status}`,
                 "",
-                `- Run: ${details.run.title} (${details.run.url})`,
-                `- Branch: ${details.run.branch} at ${details.run.sha.slice(0, 7)}, triggered by ${details.run.event}`,
+                `- 运行：${details.run.title}（${details.run.url}）`,
+                `- 分支：${details.run.branch} @ ${details.run.sha.slice(0, 7)}，由 ${details.run.event} 触发`,
                 "",
-                "## Steps",
+                "## 步骤",
                 ...steps,
                 "",
-                `## Log${start > 0 ? ` (from line ${start + 1})` : ""}`,
+                `## 日志${start > 0 ? `（从第 ${start + 1} 行开始）` : ""}`,
                 "",
                 ...lines.slice(start, start + 200).map((line) => (line.length > LINE ? `${line.slice(0, LINE)}…` : line)),
             ].join("\n")
@@ -68,7 +68,7 @@ function attach(app, context, prompt) {
 
 /** Text cut to a size, saying how much was left out. @param {string} text @param {number} [limit] */
 function clip(text, limit = LIMIT) {
-    return text.length > limit ? `${text.slice(0, limit)}\n… (${text.length - limit} more characters omitted)` : text;
+    return text.length > limit ? `${text.slice(0, limit)}\n…（已省略其余 ${text.length - limit} 个字符）` : text;
 }
 
 module.exports = { jobContext, withContext, sessionTitle, attach };
